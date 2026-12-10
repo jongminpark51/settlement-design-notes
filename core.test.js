@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {calculate,decimalUnits} from './core.js';
+test('refund and fee are applied in the stated order',()=>{const x=calculate({gross:'120',refund:'20',fee:'3',share:'65'});assert.equal(x.pool,9700);assert.equal(x.partnerA,6305);assert.equal(x.partnerB,3395);assert.equal(x.difference,0);});
+test('rounding reconciles across amounts and allocation percentages',()=>{for(let cents=0;cents<101;cents++)for(const share of ['0','33.33','50','99.99','100']){const x=calculate({gross:(cents/100).toFixed(2),refund:'0',fee:'3.37',share});assert.equal(x.difference,0);assert.ok(x.partnerA>=0&&x.partnerB>=0);}});
+test('full refund leaves zero fee and zero payouts',()=>{const x=calculate({gross:'120',refund:'120',fee:'3',share:'65'});assert.equal(x.pool,0);assert.equal(x.feeCents,0);});
+test('invalid inputs and impossible refunds are rejected',()=>{for(const value of ['-1','NaN','1e3','1.005','10000000',''])assert.throws(()=>decimalUnits(value));assert.throws(()=>calculate({gross:'1',refund:'2',fee:'3',share:'65'}));assert.throws(()=>calculate({gross:'1',refund:'0',fee:'101',share:'65'}));});
